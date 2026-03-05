@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jarrad's Game of Life</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Jarrad's Game of Life</h1>
+
+  <div id="controls">
+    <button id="play-btn">Play</button>
+    <button id="step-btn">Step</button>
+    <button id="reset-btn">Reset</button>
+    <label>Speed: <input type="range" id="speed-slider" min="50" max="1000" value="200" step="50">
+      <span id="speed-label">200ms</span>
+    </label>
+    <label>Paint:
+      <select id="cell-type">
+        <option value="organism">Organism</option>
+        <option value="resource">Resource</option>
+        <option value="empty">Erase</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="stats">
+    <span class="stat-organisms">
+      <span class="stat-label">Organisms:</span> <span class="stat-value" id="organism-count">0</span>
+    </span>
+    <span class="stat-resources">
+      <span class="stat-label">Resources:</span> <span class="stat-value" id="resource-count">0</span>
+    </span>
+    <span>
+      <span class="stat-label">Tick:</span> <span class="stat-value" id="tick-count">0</span>
+    </span>
+  </div>
+
+  <canvas id="grid-canvas"></canvas>
+
+  <div id="info">
+    Click to paint cells. Organisms (green) need energy from resources (blue) to survive.<br>
+    Classic Conway rules apply, plus energy mechanics create boom/bust dynamics.
+  </div>
+
+  <!-- Load order matters: dependencies first -->
+  <script src="js/cell.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/rules/rule-engine.js"></script>
+  <script src="js/rules/life-rules.js"></script>
+  <script src="js/rules/resource-rules.js"></script>
+  <script src="js/rules/energy-rules.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const GRID_W = 60;
+    const GRID_H = 40;
+    const CELL_SIZE = 12;
+
+    function defaultInit(x, y) {
+      // Scatter some resources and a small organism cluster
+      const cx = GRID_W / 2, cy = GRID_H / 2;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+
+      // Resource patches
+      if (Math.random() < 0.08) {
+        return createCell('resource', { energy: 15 + Math.random() * 5 });
+      }
+      // Small organism cluster near center
+      if (dist < 5 && Math.random() < 0.4) {
+        return createCell('organism', { energy: 50 });
+      }
+      return createCell();
+    }
+
+    const grid = new Grid(GRID_W, GRID_H, defaultInit);
+    const renderer = new Renderer(document.getElementById('grid-canvas'), CELL_SIZE);
+    const ruleEngine = new RuleEngine();
+
+    // Register all rules
+    registerLifeRules(ruleEngine);
+    registerResourceRules(ruleEngine);
+    registerEnergyRules(ruleEngine);
+
+    renderer.resize(grid);
+
+    const sim = new Simulation(grid, ruleEngine, renderer);
+    renderer.render(grid);
+    initUI(sim);
+
+    // Trigger initial counter update
+    sim.onTick(0, grid);
+  </script>
+</body>
+</html>

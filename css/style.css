@@ -1,0 +1,72 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0f0f23;
+  color: #ccc;
+  font-family: 'Courier New', monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+h1 {
+  color: #4af;
+  margin-bottom: 10px;
+  font-size: 1.4em;
+}
+
+#controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+button {
+  background: #1a1a3e;
+  color: #4af;
+  border: 1px solid #4af;
+  padding: 6px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9em;
+}
+
+button:hover { background: #2a2a5e; }
+
+select, input[type="range"] {
+  background: #1a1a3e;
+  color: #ccc;
+  border: 1px solid #4af;
+  padding: 4px 8px;
+  font-family: inherit;
+}
+
+#stats {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 10px;
+  font-size: 0.85em;
+}
+
+.stat-label { color: #888; }
+.stat-value { color: #4af; font-weight: bold; }
+.stat-organisms .stat-value { color: #4c4; }
+.stat-resources .stat-value { color: #48f; }
+
+canvas {
+  border: 1px solid #333;
+  cursor: crosshair;
+}
+
+#info {
+  margin-top: 15px;
+  font-size: 0.75em;
+  color: #555;
+  text-align: center;
+  max-width: 600px;
+}
