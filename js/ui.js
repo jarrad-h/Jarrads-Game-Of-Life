@@ -50,7 +50,8 @@ function initUI(simulation) {
 
     let cell;
     if (type === 'organism') {
-      cell = createCell('organism', { energy: 50 });
+      const traits = typeof createTraits === 'function' ? createTraits() : null;
+      cell = createCell('organism', { energy: 50, traits });
     } else if (type === 'resource') {
       cell = createCell('resource', { energy: 20 });
     } else {
@@ -65,6 +66,9 @@ function initUI(simulation) {
   canvas.addEventListener('mouseup', () => { painting = false; });
   canvas.addEventListener('mouseleave', () => { painting = false; });
 
+  // --- B/S Rules UI ---
+  initLifeRulesUI();
+
   // Tick callback — update counters
   simulation.onTick = (tick, grid) => {
     tickLabel.textContent = tick;
@@ -76,4 +80,50 @@ function initUI(simulation) {
     orgCount.textContent = orgs;
     resCount.textContent = res;
   };
+}
+
+function initLifeRulesUI() {
+  const notation = document.getElementById('bs-notation');
+  const logic = document.getElementById('rule-logic');
+  const presetSelect = document.getElementById('preset-select');
+  const requireRes = document.getElementById('require-resource');
+
+  function updateDisplay() {
+    notation.textContent = LifeConfig.getNotation();
+    logic.textContent = LifeConfig.getLogic();
+    // Update toggle button states
+    document.querySelectorAll('.toggle-btn[data-set="birth"]').forEach(btn => {
+      btn.classList.toggle('active', LifeConfig.birth.has(parseInt(btn.dataset.n)));
+    });
+    document.querySelectorAll('.toggle-btn[data-set="survival"]').forEach(btn => {
+      btn.classList.toggle('active', LifeConfig.survival.has(parseInt(btn.dataset.n)));
+    });
+    requireRes.checked = LifeConfig.requireResource;
+    presetSelect.value = '';
+  }
+
+  // Wire toggle buttons
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = parseInt(btn.dataset.n);
+      if (btn.dataset.set === 'birth') LifeConfig.toggleBirth(n);
+      else LifeConfig.toggleSurvival(n);
+      updateDisplay();
+    });
+  });
+
+  // Wire preset dropdown
+  presetSelect.addEventListener('change', () => {
+    if (presetSelect.value) {
+      LifeConfig.applyPreset(presetSelect.value);
+      updateDisplay();
+    }
+  });
+
+  // Wire require-resource checkbox
+  requireRes.addEventListener('change', () => {
+    LifeConfig.requireResource = requireRes.checked;
+  });
+
+  updateDisplay();
 }

@@ -63,6 +63,83 @@ canvas {
   cursor: crosshair;
 }
 
+#life-rules-panel {
+  margin-bottom: 15px;
+  padding: 10px 15px;
+  border: 1px solid #333;
+  background: #12122a;
+  max-width: 720px;
+  width: 100%;
+}
+
+#life-rules-panel h3 {
+  color: #ccc;
+  font-size: 0.9em;
+  margin-bottom: 8px;
+}
+
+#life-rules-panel h3 span { color: #4af; margin-left: 8px; }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 0.8em;
+}
+
+.toggle-row-label {
+  color: #888;
+  width: 55px;
+  text-align: right;
+  margin-right: 6px;
+}
+
+.toggle-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 0.8em;
+  text-align: center;
+  background: #1a1a3e;
+  color: #666;
+  border: 1px solid #333;
+  cursor: pointer;
+}
+
+.toggle-btn.active {
+  background: #2a4a2a;
+  color: #4c4;
+  border-color: #4c4;
+}
+
+.toggle-btn:hover { background: #2a2a5e; }
+
+#rule-logic {
+  font-size: 0.7em;
+  color: #666;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+#life-rules-panel label {
+  font-size: 0.8em;
+  color: #888;
+  cursor: pointer;
+}
+
+#life-rules-panel select {
+  font-size: 0.8em;
+  margin-left: 8px;
+}
+
+#preset-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 #info {
   margin-top: 15px;
   font-size: 0.75em;

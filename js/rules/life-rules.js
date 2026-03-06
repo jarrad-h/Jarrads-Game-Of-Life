@@ -1,21 +1,30 @@
 function registerLifeRules(engine) {
-  // Organism birth: empty cell + exactly 3 organism neighbors + at least 1 resource neighbor
+  // Organism birth: empty cell + birth-count organism neighbors (+ resource if required)
   engine.addRule({
     name: 'organism-birth',
     phase: 'life',
     priority: 10,
     appliesTo: (cell) => cell.type === 'empty',
     evaluate: (cell, neighbors) => {
-      const orgCount = neighbors.filter(n => n.type === 'organism').length;
+      const orgNeighbors = neighbors.filter(n => n.type === 'organism');
+      const orgCount = orgNeighbors.length;
       const resCount = neighbors.filter(n => n.type === 'resource').length;
-      if (orgCount === 3 && resCount >= 1) {
-        return { type: 'organism', energy: 50, age: 0, specialization: null, meta: {} };
+
+      if (LifeConfig.birth.has(orgCount) &&
+          (!LifeConfig.requireResource || resCount >= 1)) {
+        // Inherit traits from fittest parent (highest energy)
+        let traits = null;
+        if (typeof createTraits === 'function') {
+          const parent = orgNeighbors.reduce((a, b) => (a.energy > b.energy ? a : b), orgNeighbors[0]);
+          traits = parent.traits ? inheritTraits(parent.traits) : createTraits();
+        }
+        return { type: 'organism', energy: 50, age: 0, specialization: null, traits, meta: {} };
       }
       return null;
     }
   });
 
-  // Organism survival: 2-3 organism neighbors
+  // Organism survival: survival-count organism neighbors
   engine.addRule({
     name: 'organism-survival',
     phase: 'life',
@@ -23,14 +32,14 @@ function registerLifeRules(engine) {
     appliesTo: (cell) => cell.type === 'organism',
     evaluate: (cell, neighbors) => {
       const orgCount = neighbors.filter(n => n.type === 'organism').length;
-      if (orgCount >= 2 && orgCount <= 3) {
+      if (LifeConfig.survival.has(orgCount)) {
         return { age: cell.age + 1 };
       }
-      return null; // fall through to death rule
+      return null;
     }
   });
 
-  // Organism death: wrong neighbor count or no energy
+  // Organism death: not in survival set or no energy
   engine.addRule({
     name: 'organism-death',
     phase: 'life',
@@ -38,8 +47,8 @@ function registerLifeRules(engine) {
     appliesTo: (cell) => cell.type === 'organism',
     evaluate: (cell, neighbors) => {
       const orgCount = neighbors.filter(n => n.type === 'organism').length;
-      if (orgCount < 2 || orgCount > 3 || cell.energy <= 0) {
-        return { type: 'empty', energy: 0, age: 0, specialization: null, meta: {} };
+      if (!LifeConfig.survival.has(orgCount) || cell.energy <= 0) {
+        return { type: 'empty', energy: 0, age: 0, specialization: null, traits: null, meta: {} };
       }
       return null;
     }

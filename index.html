@@ -25,6 +25,47 @@
     </label>
   </div>
 
+  <div id="life-rules-panel">
+    <h3>Life Rules <span id="bs-notation">B3/S23</span></h3>
+    <div id="preset-row">
+      <label>Preset:
+        <select id="preset-select">
+          <option value="">Custom</option>
+          <option value="Conway (B3/S23)">Conway (B3/S23)</option>
+          <option value="HighLife (B36/S23)">HighLife (B36/S23)</option>
+          <option value="Day & Night (B3678/S34678)">Day & Night (B3678/S34678)</option>
+          <option value="Seeds (B2/S)">Seeds (B2/S)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="require-resource" checked> Require resource for birth</label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-row-label">Birth:</span>
+      <button class="toggle-btn" data-set="birth" data-n="0">0</button>
+      <button class="toggle-btn" data-set="birth" data-n="1">1</button>
+      <button class="toggle-btn" data-set="birth" data-n="2">2</button>
+      <button class="toggle-btn active" data-set="birth" data-n="3">3</button>
+      <button class="toggle-btn" data-set="birth" data-n="4">4</button>
+      <button class="toggle-btn" data-set="birth" data-n="5">5</button>
+      <button class="toggle-btn" data-set="birth" data-n="6">6</button>
+      <button class="toggle-btn" data-set="birth" data-n="7">7</button>
+      <button class="toggle-btn" data-set="birth" data-n="8">8</button>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-row-label">Survive:</span>
+      <button class="toggle-btn" data-set="survival" data-n="0">0</button>
+      <button class="toggle-btn" data-set="survival" data-n="1">1</button>
+      <button class="toggle-btn active" data-set="survival" data-n="2">2</button>
+      <button class="toggle-btn active" data-set="survival" data-n="3">3</button>
+      <button class="toggle-btn" data-set="survival" data-n="4">4</button>
+      <button class="toggle-btn" data-set="survival" data-n="5">5</button>
+      <button class="toggle-btn" data-set="survival" data-n="6">6</button>
+      <button class="toggle-btn" data-set="survival" data-n="7">7</button>
+      <button class="toggle-btn" data-set="survival" data-n="8">8</button>
+    </div>
+    <div id="rule-logic"></div>
+  </div>
+
   <div id="stats">
     <span class="stat-organisms">
       <span class="stat-label">Organisms:</span> <span class="stat-value" id="organism-count">0</span>
@@ -41,16 +82,20 @@
 
   <div id="info">
     Click to paint cells. Organisms (green) need energy from resources (blue) to survive.<br>
-    Classic Conway rules apply, plus energy mechanics create boom/bust dynamics.
+    Teal-tinted organisms have evolved locomotion. Use B/S toggles to change life rules.
   </div>
 
   <!-- Load order matters: dependencies first -->
   <script src="js/cell.js"></script>
   <script src="js/grid.js"></script>
+  <script src="js/life-config.js"></script>
+  <script src="js/traits.js"></script>
+  <script src="js/ambient-map.js"></script>
   <script src="js/rules/rule-engine.js"></script>
   <script src="js/rules/life-rules.js"></script>
   <script src="js/rules/resource-rules.js"></script>
   <script src="js/rules/energy-rules.js"></script>
+  <script src="js/rules/movement-rules.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/simulation.js"></script>
   <script src="js/ui.js"></script>
@@ -59,34 +104,41 @@
     const GRID_H = 40;
     const CELL_SIZE = 12;
 
-    function defaultInit(x, y) {
-      // Scatter some resources and a small organism cluster
-      const cx = GRID_W / 2, cy = GRID_H / 2;
-      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
+    // Generate ambient energy map
+    const ambientMap = generateAmbientMap(GRID_W, GRID_H);
 
-      // Resource patches
-      if (Math.random() < 0.08) {
-        return createCell('resource', { energy: 15 + Math.random() * 5 });
+    function defaultInit(x, y) {
+      // Resource placement scales with ambient energy
+      const ambient = ambientMap[y][x];
+      if (Math.random() < 0.05 + 0.1 * ambient) {
+        return createCell('resource', { energy: 10 + ambient * 10 });
       }
       // Small organism cluster near center
+      const cx = GRID_W / 2, cy = GRID_H / 2;
+      const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
       if (dist < 5 && Math.random() < 0.4) {
-        return createCell('organism', { energy: 50 });
+        return createCell('organism', { energy: 50, traits: createTraits() });
       }
       return createCell();
     }
 
     const grid = new Grid(GRID_W, GRID_H, defaultInit);
+    grid.ambientMap = ambientMap;
+
     const renderer = new Renderer(document.getElementById('grid-canvas'), CELL_SIZE);
+    renderer.ambientMap = ambientMap;
     const ruleEngine = new RuleEngine();
 
     // Register all rules
     registerLifeRules(ruleEngine);
     registerResourceRules(ruleEngine);
     registerEnergyRules(ruleEngine);
+    registerMovementRules(ruleEngine);
 
     renderer.resize(grid);
 
     const sim = new Simulation(grid, ruleEngine, renderer);
+    sim.ambientMap = ambientMap;
     renderer.render(grid);
     initUI(sim);
 

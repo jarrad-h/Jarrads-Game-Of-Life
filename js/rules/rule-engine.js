@@ -1,7 +1,7 @@
 class RuleEngine {
   constructor() {
     this.rules = [];
-    this.phaseOrder = ['resource', 'energy', 'life', 'specialization'];
+    this.phaseOrder = ['resource', 'energy', 'movement', 'life', 'specialization'];
   }
 
   addRule(rule) {
@@ -48,6 +48,20 @@ class RuleEngine {
           }
         }
       });
+
+      // Process pending moves after movement phase
+      if (phase === 'movement' && current.pendingMoves) {
+        for (const move of current.pendingMoves) {
+          const destCell = next.get(move.destX, move.destY);
+          if (destCell.type === 'empty') {
+            next.set(move.destX, move.destY, move.organism);
+          }
+        }
+        current.pendingMoves = null;
+      }
+
+      // Carry ambientMap forward
+      if (current.ambientMap) next.ambientMap = current.ambientMap;
 
       current = next;
     }

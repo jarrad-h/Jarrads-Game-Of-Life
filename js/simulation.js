@@ -44,6 +44,8 @@ class Simulation {
     this.pause();
     this.tickCount = 0;
     this.grid = new Grid(this.grid.width, this.grid.height, initFn);
+    // Preserve ambient map across resets
+    if (this.ambientMap) this.grid.ambientMap = this.ambientMap;
     this.renderer.render(this.grid);
     if (this.onTick) this.onTick(0, this.grid);
   }

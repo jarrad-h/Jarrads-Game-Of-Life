@@ -7,7 +7,16 @@ function registerEnergyRules(engine) {
     appliesTo: (cell) => cell.type === 'organism',
     evaluate: (cell, neighbors) => {
       const orgCount = neighbors.filter(n => n.type === 'organism').length;
-      const drain = orgCount >= 3 ? 2 : 1;
+      let drain = orgCount >= 3 ? 2 : 1;
+
+      // Apply efficiency trait
+      const efficiency = (cell.traits && cell.traits.efficiency) || 1.0;
+      drain *= efficiency;
+
+      // Movement energy cost
+      if (cell.meta && cell.meta.moved) {
+        drain += 3;
+      }
 
       // Feed from adjacent resources
       const resourceNeighbors = neighbors.filter(n => n.type === 'resource');
@@ -18,7 +27,10 @@ function registerEnergyRules(engine) {
       }
 
       const newEnergy = Math.min(100, cell.energy - drain + feed);
-      return { energy: newEnergy };
+      // Clear moved flag
+      const meta = { ...cell.meta };
+      delete meta.moved;
+      return { energy: newEnergy, meta };
     }
   });
 
